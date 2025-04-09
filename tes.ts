@@ -1,0 +1,1 @@
+const result = Math.round(100)

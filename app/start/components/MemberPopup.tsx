@@ -1,0 +1,171 @@
+import Button from "@/app/components/Button";
+import Card from "@/app/components/Card";
+import Input from "@/app/components/Input";
+import { numberToIdr } from "@/app/utils/numberUtil";
+import { Info } from "lucide-react";
+import { createRef, useEffect } from "react";
+
+interface Props {
+  open: boolean;
+  data: any;
+  onOk: () => void;
+  onCancel: () => void;
+  setOpen?: (open: boolean) => void;
+  text?: string;
+}
+
+interface MemberItemProps {
+  name: string;
+  cardNumber: string;
+  expiryDate: string;
+}
+
+const MemberItem: React.FC<MemberItemProps> = ({
+  name,
+  cardNumber,
+  expiryDate,
+}) => {
+  return (
+    <div className="grid grid-cols-3 rounded-xl border border-aubergine-75 divide-x divide-aubergine-75">
+      <div className="text-start p-4">
+        <span className="text-xs font-extralight text-white block mb-2">
+          Nama
+        </span>
+        <span className="text-base text-primary">{name}</span>
+      </div>
+      <div className="text-start p-4">
+        <span className="text-xs font-extralight text-white block mb-2">
+          Nomor Kartu
+        </span>
+        <span className="text-base text-primary">{cardNumber || "-"}</span>
+      </div>
+      <div className="text-start p-4">
+        <span className="text-xs font-extralight text-white block mb-2">
+          Masa Berakhir
+        </span>
+        <span className="text-base text-primary">{expiryDate}</span>
+      </div>
+    </div>
+  );
+};
+
+
+/**
+ * @external https://github.com/rezaafaisal
+ * @description
+ * Popup menampilkan detail data member jika transaksi valid
+ * @param data: any
+ * @param open: boolean
+ * @param onOk: (value: string) => void
+ * @param onCancel: () => void
+ * @returns 
+ */
+export const ValidMemberPopup: React.FC<Props> = ({
+  open,
+  data,
+  onOk,
+  onCancel,
+}) => {
+  const btnRef = createRef<HTMLButtonElement>();
+
+  useEffect(() => {
+    if (open) {
+      btnRef.current?.focus();
+    }
+  }, [open]);
+
+  if (!open) return <></>;
+
+  return (
+    <div className="absolute top-0 bottom-0 left-0 right-0 z-10 bg-aubergine-100/30 backdrop-blur-[1px] flex justify-center items-center">
+      <Card
+        title="Member Berhasil"
+        className="space-y-10"
+        wrapperClassName="w-[570px]"
+      >
+        <div className="space-y-5">
+          <span className="block text-white text-center mb-3">
+            Detail data member
+          </span>
+          <MemberItem
+            name={data.name}
+            cardNumber={data.member_code}
+            expiryDate={data.time_limit}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-5">
+          <Button type="button" onClick={onCancel}>
+            Batalkan
+          </Button>
+          <Button
+            variant="primary"
+            ref={btnRef}
+            onClick={onOk}
+          >
+            Buka Palang
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+export const InvalidMemberPopup: React.FC<Props> = ({
+  open,
+  data,
+  onOk,
+  onCancel,
+  setOpen,
+  text,
+}) => {
+  const btnRef = createRef<HTMLButtonElement>();
+
+  useEffect(() => {
+    if (open) {
+      btnRef.current?.focus();
+    }
+  }, [open]);
+
+  if (!open) return <></>;
+  return (
+    <div className="absolute top-0 bottom-0 left-0 right-0 z-10 bg-aubergine-100/30 backdrop-blur-[1px] flex justify-center items-center">
+      <Card
+        title="Member Gagal"
+        className="space-y-10"
+        wrapperClassName="w-[570px] relative"
+      >
+        <Info className="absolute top-5 left-5 text-danger" />
+        <div className="space-y-5">
+          <span className="block text-white text-center font-extralight mb-3">
+            {text}
+          </span>
+          <MemberItem
+            name={data.name}
+            cardNumber={data.member_code}
+            expiryDate={data.time_limit}
+          />
+          <div>
+            <span className="text-white font-extralight block mb-2">
+              Tarif parkir
+            </span>
+            <span className="inline-block text-lg font-semibold px-4 py-1 text-center rounded-full bg-white text-aubergine-500">
+              {numberToIdr(data.total || 0)}
+            </span>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-5">
+          <Button type="button" onClick={onCancel}>
+            Batalkan
+          </Button>
+          <Button
+            variant="primary"
+            ref={btnRef}
+            onClick={onOk}
+          >
+            Bayar Transaksi
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+};

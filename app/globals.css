@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
+}
+
+.input-base{
+  @apply block w-full rounded-lg p-2 outline-none focus:ring-1 duration-150
+}
+
+.input-default{
+  @apply bg-aubergine-400 border border-aubergine-900 text-aubergine-50
+}
