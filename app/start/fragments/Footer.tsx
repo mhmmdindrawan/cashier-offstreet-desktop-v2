@@ -5,7 +5,7 @@ const Footer: React.FC = () => {
     <footer className="flex justify-between w-full">
       <div className="flex gap-4">
         <Badge.BottomBar content="Copyright BCT 2025" />
-        <Badge.BottomBar content="2.1.4" />
+        <Badge.BottomBar content={process.env.NEXT_PUBLIC_VERSION || ""} />
       </div>
       <Badge.BottomBar content="PWO V2.0.1" />
       <div className="flex gap-4">

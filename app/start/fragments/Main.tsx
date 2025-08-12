@@ -30,6 +30,7 @@ import ManualTicketPopup, {
   ManualTicketPayload,
 } from "../components/ManualTicket";
 import {
+  CashierMemberPopup,
   InvalidMemberPopup,
   ValidMemberPopup,
 } from "../components/MemberPopup";
@@ -39,6 +40,7 @@ import { PanelMenu } from "@/app/components/Menu";
 import { ConfigProps } from "@/app/ts/interfaces/config.interface";
 import { useLocalStorageState } from "ahooks";
 import { emit } from "@tauri-apps/api/event";
+import { AxiosError } from "axios";
 
 interface Popup {
   emergency: boolean;
@@ -47,6 +49,17 @@ interface Popup {
   invalidMember: boolean;
   validMember: boolean;
   choosePayment: boolean;
+  cashierMember: boolean;
+}
+
+type ValidateCashierMember = {
+    status: string,
+    status_code: number,
+    data: {
+      diskon: boolean,
+      nama: string,
+      total_discount: number
+    }
 }
 
 const Main: React.FC = () => {
@@ -70,6 +83,11 @@ const Main: React.FC = () => {
   const [cashPay, setCashPay] = useState<number>(0);
   const [changeMoney, setChangeMoney] = useState<number>(0);
   const [showChoosePayment, setShowChoosePayment] = useState<boolean>(false);
+  const [cashierMember, setCashierMember] = useState<ValidateCashierMember['data']>({
+      diskon: false,
+      nama: "",
+      total_discount: 0
+  })
 
   const { setRef } = useRefStore((a) => a);
 
@@ -80,6 +98,7 @@ const Main: React.FC = () => {
     invalidMember: false,
     validMember: false,
     choosePayment: false,
+    cashierMember: false,
   });
 
   const [invalidMemberMessage, setInvalidMemberMessage] = useState<string>("");
@@ -314,7 +333,7 @@ const Main: React.FC = () => {
         } else if (transaction === "not_member") {
           if (status == "success") {
             if (data?.total > 0) {
-              readyToPay(data?.total);
+              setPopup({...popup, cashierMember: true})
 
               // * show detail in second monitor
               emit("show-detail-transaction", {
@@ -322,6 +341,10 @@ const Main: React.FC = () => {
                 detailTransaction: data,
               });
 
+              setPayload({
+                ...payload,
+                transaction_code: data?.transaction_code,
+              });
             } else {
               if (policeNumberRef.current) {
                 policeNumberRef.current.disabled = true;
@@ -435,7 +458,13 @@ const Main: React.FC = () => {
       ...payload,
       police_number: config?.prefix_police_number ?? "DD",
       transaction_code: "",
+      cashier_code: "",
     });
+    setCashierMember({
+      diskon: false,
+      nama: "",
+      total_discount: 0,
+    })
 
     setDetailTransaction({
       vehicle_id: "",
@@ -505,6 +534,8 @@ const Main: React.FC = () => {
     if (type == "cash") {
       const tempPayload = {
         transaction_code: payload.transaction_code,
+        discount_card: cashierMember.diskon,
+        total_discount: cashierMember.total_discount,
         gate_out: config?.pos_id,
         admin_id: config?.admin_id,
         shift_id: config?.shift_id,
@@ -596,6 +627,69 @@ const Main: React.FC = () => {
         });
     }
   };
+
+  const validateCashierMember = async () => {
+    if (cashierMember.diskon) {
+      return
+    }
+
+    try {
+      const { data: responseData } = await apiInstance.post<ValidateCashierMember>('gateout/cekdiscountcard', {
+        transaction_code: payload.transaction_code,
+        card: payload.cashier_code,
+      })
+
+      const { data } = responseData
+
+      if (data.diskon && data.nama === "discount_card") {
+        setDetailTransaction({
+          ...detailTransaction,
+          total: detailTransaction.total - data.total_discount,
+        })
+        setCashierMember({
+          diskon: true,
+          nama: data.nama,
+          total_discount: data.total_discount,
+        })
+          setPopup({ ...popup, cashierMember: false });
+          readyToPay(detailTransaction.total - data.total_discount);
+      } else if (!data.diskon && !data.nama) {
+          dangerToast({
+            title: "Gagal",
+            text: "Kode Member tidak ditemukan",
+            timer: 1500,
+            willClose: () => {
+              setPayload({
+                ...payload,
+                cashier_code: "",
+              });
+            },
+          });
+      }
+    } catch (e) {
+      const error = e as AxiosError
+
+      console.log("validate cashier member", error);
+
+      setCashierMember({
+        diskon: false,
+        nama: "",
+        total_discount: 0
+      })
+
+      dangerToast({
+        title: "Gagal",
+        text: error.message,
+        timer: 1500,
+        willClose: () => {
+          setPayload({
+            ...payload,
+            cashier_code: "",
+          });
+        },
+      });
+    }
+  }
 
   // * buka palang secara langsung
   const directOpenGate = () => {
@@ -1150,6 +1244,25 @@ const Main: React.FC = () => {
           setEnableKeyListener(true);
           setPopup({ ...popup, validMember: false });
           setPayload({ ...payload, transaction_code: "" });
+        }}
+      />
+
+      <CashierMemberPopup
+        open={popup.cashierMember}
+        setOpen={(open) => {
+          setPopup({ ...popup, cashierMember: open });
+        }}
+        data={detailTransaction}
+        onOk={() => {
+          setPopup({ ...popup, cashierMember: false });
+          readyToPay(detailTransaction?.total);
+        }}
+        onValidate={validateCashierMember}
+        onCancel={() => {
+          transactionCodeRef.current?.focus();
+          setEnableKeyListener(true);
+          setPopup({ ...popup, cashierMember: false });
+          setPayload({ ...payload, transaction_code: "", cashier_code: "" });
         }}
       />
 

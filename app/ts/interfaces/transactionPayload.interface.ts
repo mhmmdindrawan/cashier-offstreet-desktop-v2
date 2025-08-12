@@ -5,6 +5,7 @@ export interface TransactionPayload {
    admin_id: number
    shift_id: "1" | "2" | "3" | string
    ipcam: string
+   cashier_code: string
 }
 
 export interface UnikTransactionPayload extends TransactionPayload {

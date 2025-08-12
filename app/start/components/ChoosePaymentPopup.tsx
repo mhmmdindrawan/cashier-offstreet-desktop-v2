@@ -4,7 +4,7 @@ import { emit, listen } from "@tauri-apps/api/event";
 import Button from "@/app/components/Button";
 import useApi from "@/app/hooks/useApi";
 import useUvicorn from "@/app/hooks/useUvicorn";
-import PaymentAnimation from "@/app/libs/PaymentAnimation";
+// import PaymentAnimation from "@/app/libs/PaymentAnimation";
 import { dangerAlert, dangerToast } from "@/app/libs/SweetAlert";
 import { useIndicatorStore } from "@/app/stores/indicatorStore";
 import { useQrisStore } from "@/app/stores/qrisStore";
@@ -302,11 +302,11 @@ const ChoosePaymentPopup: React.FC<ChoosePaymentPopupProps> = ({
             <span className="block text-primary font-light text-sm">
               Silahkan tap kartu pembayaran!
             </span>
-            <div className="flex justify-center">
+            {/* <div className="flex justify-center">
               <div className="size-40">
                 <PaymentAnimation type="waiting" />
               </div>
-            </div>
+            </div> */}
           </div>
         </PaymentCard>
       ),
@@ -319,11 +319,11 @@ const ChoosePaymentPopup: React.FC<ChoosePaymentPopupProps> = ({
             <span className="block text-success font-light text-sm">
               Transaksi berhasil dilakukan!
             </span>
-            <div className="flex justify-center">
+            {/* <div className="flex justify-center">
               <div className="size-40">
                 <PaymentAnimation type="success" />
               </div>
-            </div>
+            </div> */}
           </div>
         </PaymentCard>
       ),
@@ -336,11 +336,11 @@ const ChoosePaymentPopup: React.FC<ChoosePaymentPopupProps> = ({
             <span className="block text-danger font-light text-sm">
               Transaksi gagal, coba kembali atau pilih metode lain!
             </span>
-            <div className="flex justify-center">
+            {/* <div className="flex justify-center">
               <div className="size-40">
                 <PaymentAnimation type="error" />
               </div>
-            </div>
+            </div> */}
             <div className="grid grid-cols-2 gap-5">
               <Button
                 kind="outlined"
@@ -397,11 +397,11 @@ const ChoosePaymentPopup: React.FC<ChoosePaymentPopupProps> = ({
             <span className="block text-success font-light text-sm">
               Transaksi berhasil dilakukan!
             </span>
-            <div className="flex justify-center">
+            {/* <div className="flex justify-center">
               <div className="size-40">
                 <PaymentAnimation type="success" />
               </div>
-            </div>
+            </div> */}
           </div>
         </PaymentCard>
       ),
@@ -414,11 +414,11 @@ const ChoosePaymentPopup: React.FC<ChoosePaymentPopupProps> = ({
             <span className="block text-danger font-light text-sm">
               Transaksi gagal, coba kembali atau pilih metode lain!
             </span>
-            <div className="flex justify-center">
+            {/* <div className="flex justify-center">
               <div className="size-40">
                 <PaymentAnimation type="error" />
               </div>
-            </div>
+            </div> */}
             <div className="grid grid-cols-2 gap-5">
               <Button
                 kind="outlined"
@@ -455,11 +455,11 @@ const ChoosePaymentPopup: React.FC<ChoosePaymentPopupProps> = ({
             <span className="block text-primary font-light text-sm">
               Harap tunggu, customer sedang melakukan pembayaran!
             </span>
-            <div className="flex justify-center">
+            {/* <div className="flex justify-center">
               <div className="size-40">
                 <PaymentAnimation type="qris-waiting" />
               </div>
-            </div>
+            </div> */}
             <div className="grid grid-cols-2 gap-5">
               <Button
                 kind="outlined"

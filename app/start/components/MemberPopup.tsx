@@ -1,6 +1,7 @@
 import Button from "@/app/components/Button";
 import Card from "@/app/components/Card";
 import Input from "@/app/components/Input";
+import useTransactionPayloadStore from "@/app/stores/transactionPayloadStore";
 import { numberToIdr } from "@/app/utils/numberUtil";
 import { Info } from "lucide-react";
 import { createRef, useEffect } from "react";
@@ -103,6 +104,78 @@ export const ValidMemberPopup: React.FC<Props> = ({
             onClick={onOk}
           >
             Buka Palang
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+interface CashierMemberPopupProps {
+  open: boolean;
+  data: any;
+  onOk: () => void;
+  onCancel: () => void;
+  setOpen?: (open: boolean) => void;
+  onValidate?: () => void;
+  text?: string;
+}
+
+export const CashierMemberPopup: React.FC<CashierMemberPopupProps> = ({
+  open,
+  data,
+  onOk,
+  onValidate,
+  onCancel,
+}) => {
+  const inputRef = createRef<HTMLInputElement>();
+  const {payload, setPayload} = useTransactionPayloadStore((s) => s)
+
+  useEffect(() => {
+    if (open) {
+      inputRef.current?.focus();
+    }
+  }, [open]);
+
+  if (!open) return <></>;
+
+  return (
+    <div className="absolute top-0 bottom-0 left-0 right-0 z-10 bg-aubergine-100/30 backdrop-blur-[1px] flex justify-center items-center">
+      <Card
+        title="Apakah memiliki kartu kasir"
+        className="space-y-10"
+        wrapperClassName="w-[470px]"
+      >
+        <div className="space-y-5">
+          <span className="inline-block text-lg font-semibold px-4 py-1 text-center rounded-full bg-white text-aubergine-500">
+            {numberToIdr(data.total || 0)}
+          </span>
+          <Input
+            ref={inputRef}
+            label="Masukkan kode kasir"
+            autoComplete="off"
+            value={payload.cashier_code}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                if (payload.cashier_code) {
+                  onValidate?.()
+                } else {
+                  onOk()
+                }
+              }
+            }}
+            onChange={(e) => setPayload({...payload, cashier_code: e.target.value})}
+          />
+        </div>
+        <div className="grid grid-cols-2 gap-5">
+          <Button tabIndex={-1} type="button" onClick={onCancel}>
+            Batalkan
+          </Button>
+          <Button
+            variant="primary"
+            onClick={onOk}
+          >
+            Bayar Transaksi
           </Button>
         </div>
       </Card>

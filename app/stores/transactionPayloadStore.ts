@@ -19,7 +19,8 @@ const useTransactionPayloadStore = create<TransactionPayloadSlice>()((set) => ({
       vehicle_id: 0,
       admin_id: 0,
       shift_id: "1",
-      ipcam: ""
+      ipcam: "",
+      cashier_code: "",
    },
    setPayload: (payload) => set({payload})
 }));
