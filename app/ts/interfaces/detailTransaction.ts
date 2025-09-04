@@ -10,6 +10,7 @@ interface DiscountResponse {
 export interface DetailTransaction {
   transaction_code: string;
   vehicle_id: string;
+  vehicle_name: string;
   cam_in: string;
   cam_out: string;
   time_checkin: string;

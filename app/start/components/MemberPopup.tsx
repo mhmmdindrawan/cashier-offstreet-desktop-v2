@@ -3,8 +3,16 @@ import Card from "@/app/components/Card";
 import Input from "@/app/components/Input";
 import useTransactionPayloadStore from "@/app/stores/transactionPayloadStore";
 import { numberToIdr } from "@/app/utils/numberUtil";
-import { Info } from "lucide-react";
+import { CheckCircleIcon, Info } from "lucide-react";
 import { createRef, useEffect } from "react";
+import {
+    VerticalTable,
+    VerticalTableBody,
+    VerticalTableContent,
+    VerticalTableRow,
+    VerticalTableTitle,
+} from '@/components/ui/vertical-table';
+import Badge from "@/app/components/Badge";
 
 interface Props {
   open: boolean;
@@ -176,6 +184,84 @@ export const CashierMemberPopup: React.FC<CashierMemberPopupProps> = ({
             onClick={onOk}
           >
             Bayar Transaksi
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+export const AlreadyPaidWithQRISPopup: React.FC<CashierMemberPopupProps> = ({
+  open,
+  data,
+  onOk,
+  onValidate,
+  onCancel,
+}) => {
+  const buttonRef = createRef<HTMLButtonElement>()
+  const {payload, setPayload} = useTransactionPayloadStore((s) => s)
+
+  useEffect(() => {
+    if (open) {
+      buttonRef.current?.focus();
+    }
+  }, [open]);
+
+  if (!open) return <></>;
+
+  return (
+    <div className="absolute top-0 bottom-0 left-0 right-0 z-10 bg-aubergine-100/30 backdrop-blur-[1px] flex justify-center items-center">
+      <Card
+        title="Pembayaran Telah dilakukan Melalu QRIS"
+        className="space-y-10"
+        wrapperClassName="w-[470px] [&>span]:text-xl"
+      >
+
+        <div className="flex items-center justify-center">
+          <CheckCircleIcon size={80} className="text-green-500" />
+        </div>
+
+        <div className='bg-white w-full rounded-md border '>
+          <VerticalTable>
+              <VerticalTableBody>
+                  <VerticalTableRow>
+                      <VerticalTableTitle className="text-start">Kode Transaksi</VerticalTableTitle>
+                      <VerticalTableContent className='text-end'>
+                          {data.transaction_code}
+                      </VerticalTableContent>
+                  </VerticalTableRow>
+                  <VerticalTableRow>
+                      <VerticalTableTitle className="text-start">Status Pembayaran</VerticalTableTitle>
+                      <VerticalTableContent className='text-end text-green-500 font-bold'>
+                          Sudah Dibayar
+                      </VerticalTableContent>
+                  </VerticalTableRow>
+                  <VerticalTableRow>
+                      <VerticalTableTitle className="text-start">Jenis Kendaraan</VerticalTableTitle>
+                      <VerticalTableContent className='text-end '>
+                          {data.vehicle_name}
+                      </VerticalTableContent>
+                  </VerticalTableRow>
+                  <VerticalTableRow>
+                      <VerticalTableTitle className="text-start">Total</VerticalTableTitle>
+                      <VerticalTableContent className='text-end'>
+                          {numberToIdr(data.total || 0)}
+                      </VerticalTableContent>
+                  </VerticalTableRow>
+              </VerticalTableBody>
+          </VerticalTable>
+        </div>
+
+        <div className="grid grid-cols-2 gap-5">
+          <Button tabIndex={-1} type="button" onClick={onCancel}>
+            Batalkan
+          </Button>
+          <Button
+            variant="primary"
+            onClick={onOk}
+            ref={buttonRef}
+          >
+            Cetak Struk
           </Button>
         </div>
       </Card>

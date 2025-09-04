@@ -120,7 +120,6 @@ const StartPage = () => {
           })
         }
       />
-      ;
       <ConfigPopup
         open={showModal.config}
         onOk={(config) => console.log("data config", config)}

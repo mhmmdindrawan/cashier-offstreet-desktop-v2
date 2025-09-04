@@ -30,6 +30,7 @@ import ManualTicketPopup, {
   ManualTicketPayload,
 } from "../components/ManualTicket";
 import {
+  AlreadyPaidWithQRISPopup,
   CashierMemberPopup,
   InvalidMemberPopup,
   ValidMemberPopup,
@@ -50,6 +51,7 @@ interface Popup {
   validMember: boolean;
   choosePayment: boolean;
   cashierMember: boolean;
+  alreadyPaidWithQris: boolean;
 }
 
 type ValidateCashierMember = {
@@ -99,6 +101,7 @@ const Main: React.FC = () => {
     validMember: false,
     choosePayment: false,
     cashierMember: false,
+    alreadyPaidWithQris: false,
   });
 
   const [invalidMemberMessage, setInvalidMemberMessage] = useState<string>("");
@@ -106,6 +109,7 @@ const Main: React.FC = () => {
   const [detailTransaction, setDetailTransaction] = useState<DetailTransaction>(
     {
       vehicle_id: "",
+      vehicle_name: "",
       transaction_code: "",
       cam_in: "",
       cam_out: "",
@@ -136,11 +140,7 @@ const Main: React.FC = () => {
 
   const inputHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    if (name === "transaction_code") {
-      if (value.length > 10) {
-        return;
-      }
-    } else if (name === "police_number") {
+    if (name === "police_number") {
       if (value.length > 9) {
         return;
       }
@@ -414,6 +414,38 @@ const Main: React.FC = () => {
               resetTransaction();
             },
           });
+        } else if (transaction === 'payment_qris') {
+          if (policeNumberRef.current) {
+            policeNumberRef.current.disabled = true;
+          }
+
+          if (transactionCodeRef.current) {
+            transactionCodeRef.current.disabled = true;
+          }
+
+          setPayload({
+            ...payload,
+            transaction_code: data?.transaction_code,
+          });
+
+          setCashPay(data.total)
+
+          setShowCam(true);
+
+          setPopup({...popup, alreadyPaidWithQris: true})
+          // // * palang akan otomatis langsung terbuka jika transaksi menggunakan KiosK
+          // confirmAlert({
+          //   title: "Buka Palang?",
+          //   text: "Transaksi ini sudah di bayar melalui QRIS",
+          //   showCancelButton: false,
+          //   confirmButtonColor: "#2A50D9",
+          //   confirmButtonText: "Buka",
+          //   allowOutsideClick: false,
+          //   onOk() {
+          //     uvicornInstance.post("open-gate");
+          //     resetTransaction();
+          //   },
+          // });
         } else {
           if (status === "already_paid") {
             dangerToast({
@@ -442,7 +474,7 @@ const Main: React.FC = () => {
             });
           },
         });
-      });
+      })
   };
 
   // * reset semua inputan setelah berhasil transaksi
@@ -456,7 +488,7 @@ const Main: React.FC = () => {
     setChangeMoney(0);
     setPayload({
       ...payload,
-      police_number: config?.prefix_police_number ?? "DD",
+      police_number: config?.prefix_police_number ?? "DD9000KD",
       transaction_code: "",
       cashier_code: "",
     });
@@ -468,6 +500,7 @@ const Main: React.FC = () => {
 
     setDetailTransaction({
       vehicle_id: "",
+      vehicle_name: "",
       transaction_code: "",
       cam_in: "",
       cam_out: "",
@@ -496,7 +529,7 @@ const Main: React.FC = () => {
   };
 
   // * print struk menggunakan api python uvicorn
-  const printReceipt = (type: "cash" | "unik", payload: any) => {
+  const printReceipt = (type: "cash" | "unik" | 'qris', payload: any) => {
     setShowChoosePayment(false);
     setShowCam(false);
     if (type == "cash") {
@@ -712,7 +745,7 @@ const Main: React.FC = () => {
 
   // * buka palang dengan pertanyaan cetak struk atau tidak
   const openGate = (
-    paymentType: "cash" | "unik" = "cash",
+    paymentType: "cash" | "unik" | 'qris' = "cash",
     toSave: boolean = true
   ) => {
     if (toSave) {
@@ -977,9 +1010,10 @@ const Main: React.FC = () => {
                     onChange={inputHandler}
                     onKeyDown={policeNumberValidation}
                   />
-                  <Input.Number
+                  <Input
                     ref={transactionCodeRef}
-                    type="number"
+                    type="text"
+                    autoComplete="off"
                     name="transaction_code"
                     label="Kode Tiket"
                     placeholder="Scan tiket masuk"
@@ -1262,6 +1296,37 @@ const Main: React.FC = () => {
           transactionCodeRef.current?.focus();
           setEnableKeyListener(true);
           setPopup({ ...popup, cashierMember: false });
+          setPayload({ ...payload, transaction_code: "", cashier_code: "" });
+        }}
+      />
+
+      <AlreadyPaidWithQRISPopup
+        open={popup.alreadyPaidWithQris}
+        setOpen={(open) => {
+          setPopup({ ...popup, alreadyPaidWithQris: open });
+        }}
+        data={detailTransaction}
+        onOk={() => {
+          setPopup({ ...popup, alreadyPaidWithQris: false });
+
+          openGate('qris')
+        }}
+        onValidate={validateCashierMember}
+        onCancel={() => {
+          // setPopup({ ...popup, alreadyPaidWithQris: false });
+          // transactionCodeRef.current?.focus();
+          // resetTransaction()
+          if (policeNumberRef.current) {
+            policeNumberRef.current.disabled = false;
+          }
+
+          if (transactionCodeRef.current) {
+            transactionCodeRef.current.disabled = false;
+          }
+
+          transactionCodeRef.current?.focus();
+          setEnableKeyListener(true);
+          setPopup({ ...popup, alreadyPaidWithQris: false });
           setPayload({ ...payload, transaction_code: "", cashier_code: "" });
         }}
       />
