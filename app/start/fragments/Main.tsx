@@ -556,6 +556,18 @@ const Main: React.FC = () => {
         .catch((err) => {
           console.log("err", err);
         });
+    } else if (type == "qris") {
+      uvicornInstance
+        .post("print-receipt", {
+          ...payload,
+          type,
+        })
+        .then(({ data }) => {
+          console.log("receipt", data);
+        })
+        .catch((err) => {
+          console.log("err", err);
+        });
     }
   };
 
