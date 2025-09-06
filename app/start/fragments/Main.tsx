@@ -488,7 +488,7 @@ const Main: React.FC = () => {
     setChangeMoney(0);
     setPayload({
       ...payload,
-      police_number: config?.prefix_police_number ?? "DD9000KD",
+      police_number: config?.prefix_police_number ?? "DD",
       transaction_code: "",
       cashier_code: "",
     });
@@ -760,9 +760,9 @@ const Main: React.FC = () => {
     paymentType: "cash" | "unik" | 'qris' = "cash",
     toSave: boolean = true
   ) => {
-    if (toSave) {
-      saveTransaction(paymentType);
-    }
+    // if (toSave) {
+    //   saveTransaction(paymentType);
+    // }
 
     if (cashPay > 0) {
       confirmAlert({
@@ -993,6 +993,8 @@ const Main: React.FC = () => {
   useEffect(() => {
     detailTransactionRef.current = detailTransaction;
   }, [detailTransaction]);
+
+  console.log({printTransactionId: printPayload.transaction_id})
 
   return (
     <>

@@ -266,6 +266,18 @@ def print_receipt(
                 police_number=police_number,
                 is_reprint=is_reprint
             )
+        
+        elif type == "qris":
+            pos_printer.setup_cash_page(
+                transaction_code=transaction_id,
+                check_in=check_in,
+                check_out=check_out,
+                rate=rate,
+                duration=duration,
+                staff=staff,
+                police_number=police_number,
+                is_reprint=is_reprint
+            )
 
         pos_printer.start_printing()
         return success_response(200, "success", "print receipt successfully")

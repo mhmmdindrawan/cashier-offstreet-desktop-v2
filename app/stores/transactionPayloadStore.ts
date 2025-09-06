@@ -8,7 +8,7 @@ interface TransactionPayloadSlice {
 
 const getPoliceNumber = (): string => {
    return typeof window !== "undefined"
-     ? JSON.parse(localStorage.getItem("config") || "{}").prefix_police_number || "DD9000KD"
+     ? JSON.parse(localStorage.getItem("config") || "{}").prefix_police_number || ""
      : "";
  };
 
