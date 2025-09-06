@@ -760,9 +760,9 @@ const Main: React.FC = () => {
     paymentType: "cash" | "unik" | 'qris' = "cash",
     toSave: boolean = true
   ) => {
-    // if (toSave) {
-    //   saveTransaction(paymentType);
-    // }
+    if (toSave) {
+      saveTransaction(paymentType);
+    }
 
     if (cashPay > 0) {
       confirmAlert({
