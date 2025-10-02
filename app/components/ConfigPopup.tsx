@@ -25,17 +25,17 @@ const ConfigPopup: React.FC<ConfigPopupProps> = ({ open, onOk, onCancel }) => {
     if (typeof window !== "undefined") {
       const result = localStorage.getItem("app-id") || "";
 
-      if (!result) {
-        console.log("No app-id found");
+      // if (!result) {
+        // console.log("No app-id found");
 
         // throw new Error("No app-id found");
-      }
+      // }
       const decrypted = CryptoJS.AES.decrypt(
         result,
         process.env.NEXT_PUBLIC_SECRET as string
       ).toString(CryptoJS.enc.Utf8);
 
-      console.log("result", decrypted);
+      // console.log("result", decrypted);
       setAppId(decrypted);
     }
   };
@@ -47,7 +47,7 @@ const ConfigPopup: React.FC<ConfigPopupProps> = ({ open, onOk, onCancel }) => {
       [name]: value,
     });
 
-    console.log(config);
+    // console.log(config);
   };
 
   const checkboxHandler = (e: React.ChangeEvent<HTMLInputElement>) => {

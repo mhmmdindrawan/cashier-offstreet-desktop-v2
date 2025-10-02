@@ -17,7 +17,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         style={{
           backgroundImage: `url(${background.src})`,
@@ -26,6 +26,7 @@ export default function RootLayout({
           backgroundPosition: "center",
         }}
         className={`${inter.className}`}
+        suppressHydrationWarning
       >
         <div className="p-5 w-full h-screen flex justify-start items-center bg-dark-300/30 backdrop-blur-sm">
           {children}

@@ -91,8 +91,6 @@ const AuthPopup = ({ open, onOk, onCancel, onError }: AuthPopupInterface) => {
   }, [config?.server_ip_address]);
 
   useEffect(() => {
-    console.log("hihih");
-    console.log(passwordInputRef);
     if (open && passwordInputRef.current) {
       console.log("haha");
       setTimeout(() => {

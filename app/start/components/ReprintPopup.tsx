@@ -82,7 +82,7 @@ const ReprintPopup: React.FC<ReprintPopupProps> = ({
           hex_string: data.transaction_data,
         })
         .then(({ data: responseData }) => {
-          console.log("respons data", responseData);
+          // console.log("respons data", responseData);
 
           const { status, data: parsedData } = responseData;
 
@@ -102,7 +102,7 @@ const ReprintPopup: React.FC<ReprintPopupProps> = ({
             staff: config?.staff ?? "",
           };
 
-          console.log("print data", printPayload);
+          // console.log("print data", printPayload);
 
           uvicornInstance.post("print-receipt", {
             ...printPayload,
@@ -111,7 +111,7 @@ const ReprintPopup: React.FC<ReprintPopupProps> = ({
           });
         })
         .catch((error) => {
-          console.log(error);
+          // console.log(error);
         });
     } else if (type === "cash") {
       const printPayload = {
@@ -131,7 +131,7 @@ const ReprintPopup: React.FC<ReprintPopupProps> = ({
           is_reprint: true,
         })
         .catch((error) => {
-          console.log(error);
+          // console.log(error);
         });
     } else {
     }
@@ -160,7 +160,7 @@ const ReprintPopup: React.FC<ReprintPopupProps> = ({
           setShowFound(true);
         }
       });
-    console.log("value", keyword);
+    // console.log("value", keyword);
   };
   useEffect(() => {
     if (open) {
@@ -170,9 +170,9 @@ const ReprintPopup: React.FC<ReprintPopupProps> = ({
     }
   }, [open, inputRef]);
 
-  useEffect(() => {
-    console.log("data list", dataList);
-  }, [dataList]);
+  // useEffect(() => {
+    // console.log("data list", dataList);
+  // }, [dataList]);
 
   return (
     <>
@@ -236,8 +236,8 @@ const ReprintPopup: React.FC<ReprintPopupProps> = ({
                     focusConfirm: true,
                     focusCancel: false,
                     onOk: () => {
-                      console.log("berhasill print");
-                      console.log("detail data", item);
+                      // console.log("berhasill print");
+                      // console.log("detail data", item);
 
                       if (item.payment_type === "emoney") {
                         startPrint("unik", item);
@@ -247,7 +247,7 @@ const ReprintPopup: React.FC<ReprintPopupProps> = ({
                       }
                     },
                   });
-                  console.log("tess");
+                  // console.log("tess");
                 }}
               >
                 <TableCell className="rounded-bl-lg">

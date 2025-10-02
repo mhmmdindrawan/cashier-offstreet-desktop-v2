@@ -452,7 +452,7 @@ export default function Login() {
             </span>
           </div>
           <Link href={"/"} className="underline">
-            Parkways Offstreet v2.0.0
+            <span>{process.env.NEXT_PUBLIC_APPLICATION_VERSION}</span>
           </Link>
         </div>
       </footer>

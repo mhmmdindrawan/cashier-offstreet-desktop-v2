@@ -25,7 +25,7 @@ const Header: React.FC<HeaderProps> = ({
   
   return (
     <header className="flex justify-between items-center w-full">
-      <div className="p-1.5 bg-au bg-aubergine-500 border border-aubergine-100 rounded-full flex items-center gap-2">
+      <div className="p-1.5 bg-au bg-aubergine-500 border border-aubergine-100 rounded-full flex items-center gap-2" >
         <Image
           src={"/ui/parkways_logo.png"}
           alt="Parkways Logo"
@@ -39,7 +39,7 @@ const Header: React.FC<HeaderProps> = ({
           height={30}
           className="rounded-full"
         />
-        <span className="block text-white pr-5">{config?.location_name}</span>
+        <span className="block text-white pr-5" suppressHydrationWarning>{config?.location_name}</span>
       </div>
       <div className="flex gap-4">
         <button onClick={onReprintClick} className="py-2 px-3 rounded-full bg-primary hover:bg-primary/70 text-dark-300 duration-150 border border-primary flex items-center text-sm">

@@ -64,6 +64,12 @@ type ValidateCashierMember = {
     }
 }
 
+const defaulCashierMember = {
+      diskon: false,
+      nama: "",
+      total_discount: 0
+  }
+
 const Main: React.FC = () => {
   const [config] = useLocalStorageState<ConfigProps>("config", {
     defaultValue: {},
@@ -85,11 +91,7 @@ const Main: React.FC = () => {
   const [cashPay, setCashPay] = useState<number>(0);
   const [changeMoney, setChangeMoney] = useState<number>(0);
   const [showChoosePayment, setShowChoosePayment] = useState<boolean>(false);
-  const [cashierMember, setCashierMember] = useState<ValidateCashierMember['data']>({
-      diskon: false,
-      nama: "",
-      total_discount: 0
-  })
+  const [cashierMember, setCashierMember] = useState<ValidateCashierMember['data']>(defaulCashierMember)
 
   const { setRef } = useRefStore((a) => a);
 
@@ -131,6 +133,7 @@ const Main: React.FC = () => {
   });
 
   const detailTransactionRef = useRef(detailTransaction);
+  const cashierMemberRef = useRef(defaulCashierMember);
   const printPayloadRef = useRef(printPayload);
 
   const openGateBtnRef = useRef<HTMLButtonElement>(null);
@@ -179,7 +182,7 @@ const Main: React.FC = () => {
       }
     }
   };
-
+// console.log(cashierMember, cashierMemberRef.current);
   // * fungsi untuk mengaktifkan tombol bayar dan open gate ketika transaksi berhasil di verikasi
   const readyToPay = (amount: number) => {
     if (policeNumberRef.current) {
@@ -198,7 +201,7 @@ const Main: React.FC = () => {
       openGateBtnRef.current.disabled = false;
     }
 
-    if (amount === 0) {
+    if (amount <= 0) {
       //* jika amount = 0 maka langsung open gate
       directOpenGate();
     } else {
@@ -210,8 +213,8 @@ const Main: React.FC = () => {
 
     setShowCam(true);
 
-    console.log("apakah enable", enableKeyListener);
-    console.log("data haha", amount);
+    // console.log("apakah enable", enableKeyListener);
+    // console.log("data haha", amount);
   };
 
   // * mengambil detail transaksi dari scan tiket dengan beberapa inputan yang dibutuhkan
@@ -229,7 +232,7 @@ const Main: React.FC = () => {
     apiInstance
       .post("gateout/detailtransaction", tempPayload)
       .then(({ data: responseData }) => {
-        console.log(responseData);
+        // console.log(responseData);
         const { status, transaction, message = "", data } = responseData;
 
         // setdetail transaction
@@ -247,12 +250,12 @@ const Main: React.FC = () => {
         });
 
         if (transaction === "member") {
-          console.log("response data", responseData);
+          // console.log("response data", responseData);
 
           if (message !== "no_gatein" && message !== "member_not_found") {
             setEnableKeyListener(false);
           } else if (message !== "success_member") {
-            console.log("message", message);
+            // console.log("message", message);
           }
 
           switch (message) {
@@ -462,7 +465,7 @@ const Main: React.FC = () => {
         }
       })
       .catch((err) => {
-        console.log("err", err);
+        // console.log("err", err);
         dangerToast({
           title: "Terjadi Kesalahan",
           text: err.message,
@@ -492,11 +495,11 @@ const Main: React.FC = () => {
       transaction_code: "",
       cashier_code: "",
     });
-    setCashierMember({
-      diskon: false,
-      nama: "",
-      total_discount: 0,
-    })
+    // setCashierMember({
+    //   diskon: false,
+    //   nama: "",
+    //   total_discount: 0,
+    // })
 
     setDetailTransaction({
       vehicle_id: "",
@@ -539,10 +542,10 @@ const Main: React.FC = () => {
           type,
         })
         .then(({ data }) => {
-          console.log("receipt", data);
+          // console.log("receipt", data);
         })
         .catch((err) => {
-          console.log("err", err);
+          // console.log("err", err);
         });
     } else if (type == "unik") {
       uvicornInstance
@@ -551,10 +554,10 @@ const Main: React.FC = () => {
           type,
         })
         .then(({ data }) => {
-          console.log("receipt", data);
+          // console.log("receipt", data);
         })
         .catch((err) => {
-          console.log("err", err);
+          // console.log("err", err);
         });
     } else if (type == "qris") {
       uvicornInstance
@@ -563,10 +566,10 @@ const Main: React.FC = () => {
           type,
         })
         .then(({ data }) => {
-          console.log("receipt", data);
+          // console.log("receipt", data);
         })
         .catch((err) => {
-          console.log("err", err);
+          // console.log("err", err);
         });
     }
   };
@@ -579,8 +582,8 @@ const Main: React.FC = () => {
     if (type == "cash") {
       const tempPayload = {
         transaction_code: payload.transaction_code,
-        discount_card: cashierMember.diskon,
-        total_discount: cashierMember.total_discount,
+        discount_card: cashierMemberRef.current.diskon,
+        total_discount: cashierMemberRef.current.total_discount,
         gate_out: config?.pos_id,
         admin_id: config?.admin_id,
         shift_id: config?.shift_id,
@@ -589,8 +592,8 @@ const Main: React.FC = () => {
         ipcam: config?.cam_ip_address,
         ...saveTransactionPayload,
       };
-
-      console.log("print payloadd", tempPayload);
+      setCashierMember(defaulCashierMember);
+      // console.log("print payloadd", tempPayload);
       
       
       apiInstance
@@ -600,11 +603,10 @@ const Main: React.FC = () => {
           },
         })
         .then(({ data: responseData }) => {
-          console.log("berhasil", responseData);
-          const { data } = responseData;
+          // console.log("berhasil", responseData);
         })
         .catch((err) => {
-          console.log("err", err);
+          // console.log("err", err);
           dangerToast({
             title: "Gagal",
             text: err.response.data.status,
@@ -625,7 +627,7 @@ const Main: React.FC = () => {
         ipcam: config?.cam_ip_address,
       };
 
-      console.log("ceritanya mau save dari qris", tempPayload);
+      // console.log("ceritanya mau save dari qris", tempPayload);
 
       apiInstance
         .put("gateout/gateoutKasir", tempPayload, {
@@ -634,11 +636,11 @@ const Main: React.FC = () => {
           },
         })
         .then(({ data: responseData }) => {
-          console.log("berhasil", responseData);
+          // console.log("berhasil", responseData);
           const { data } = responseData;
         })
         .catch((err) => {
-          console.log("err", err);
+          // console.log("err", err);
           dangerToast({
             title: "Gagal",
             text: err.response.data.status,
@@ -660,15 +662,15 @@ const Main: React.FC = () => {
         ...saveTransactionPayload,
       };
 
-      console.log("unik payload", tempPayload);
+      // console.log("unik payload", tempPayload);
 
       apiInstance
         .post("gateout/GateoutKasirCashless", tempPayload)
         .then(({ data }) => {
-          console.log("berbayar", data);
+          // console.log("berbayar", data);
         })
         .catch((err) => {
-          console.log("err", err);
+          // console.log("err", err);
         });
     }
   };
@@ -691,13 +693,9 @@ const Main: React.FC = () => {
           ...detailTransaction,
           total: detailTransaction.total - data.total_discount,
         })
-        setCashierMember({
-          diskon: true,
-          nama: data.nama,
-          total_discount: data.total_discount,
-        })
-          setPopup({ ...popup, cashierMember: false });
-          readyToPay(detailTransaction.total - data.total_discount);
+        setCashierMember(data)
+        setPopup({ ...popup, cashierMember: false });
+        readyToPay(detailTransaction.total - data.total_discount);
       } else if (!data.diskon && !data.nama) {
           dangerToast({
             title: "Gagal",
@@ -714,7 +712,7 @@ const Main: React.FC = () => {
     } catch (e) {
       const error = e as AxiosError
 
-      console.log("validate cashier member", error);
+      // console.log("validate cashier member", error);
 
       setCashierMember({
         diskon: false,
@@ -746,6 +744,8 @@ const Main: React.FC = () => {
       allowOutsideClick: false,
       onOk() {
         saveTransaction("cash");
+      },
+      willClose() {
         uvicornInstance.post("open-gate");
         resetTransaction();
 
@@ -846,7 +846,7 @@ const Main: React.FC = () => {
         },
       })
       .then(({ data: responseData }) => {
-        console.log(responseData);
+        // console.log(responseData);
         const { status, data } = responseData;
 
         if (status === "success") {
@@ -900,7 +900,7 @@ const Main: React.FC = () => {
       ktp,
     };
 
-    console.log("payload missing tiket", missingTicketPayload);
+    // console.log("payload missing tiket", missingTicketPayload);
     // readyToPay({total: 90})
 
     apiInstance
@@ -910,7 +910,7 @@ const Main: React.FC = () => {
         },
       })
       .then(({ data: responseData }) => {
-        console.log(responseData);
+        // console.log(responseData);
         const { status, data } = responseData;
 
         if (status === "success") {
@@ -961,7 +961,9 @@ const Main: React.FC = () => {
       popup.missingTicket ||
       popup.invalidMember ||
       popup.validMember ||
-      popup.choosePayment
+      popup.choosePayment ||
+      popup.cashierMember ||
+      popup.alreadyPaidWithQris
     ) {
       setEnableKeyListener(false);
     } else {
@@ -986,7 +988,7 @@ const Main: React.FC = () => {
   }, [setRef]);
 
   useEffect(() => {
-    console.log("print payload from get detail use effect", printPayload);
+    // console.log("print payload from get detail use effect", printPayload);
     printPayloadRef.current = printPayload;
   }, [printPayload]);
 
@@ -994,7 +996,11 @@ const Main: React.FC = () => {
     detailTransactionRef.current = detailTransaction;
   }, [detailTransaction]);
 
-  console.log({printTransactionId: printPayload.transaction_id})
+  useEffect(() => {
+    cashierMemberRef.current = cashierMember;
+    // console.log(cashierMemberRef.current);
+  }, [cashierMember]);
+
 
   return (
     <>
@@ -1119,7 +1125,7 @@ const Main: React.FC = () => {
 
                           setDisableBtnOpenGate(false);
                           if (openGateBtnRef.current) {
-                            console.log("berhasil");
+                            // console.log("berhasil");
                             openGateBtnRef.current.disabled = false;
                             openGateBtnRef.current?.focus();
                           }
@@ -1249,7 +1255,7 @@ const Main: React.FC = () => {
           });
         }}
         qrisSuccessAction={() => {
-          console.log("dari qris ini untuk save", printPayloadRef.current);
+          // console.log("dari qris ini untuk save", printPayloadRef.current);
           setEnableKeyListener(false);
 
           // * save transaction to database
