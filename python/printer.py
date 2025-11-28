@@ -70,17 +70,18 @@ class Printer:
 
         content = (
             headers +
-            center_text("-"*48) +
+            center_text("-"*32) +
             center_text(staff.upper()) +
             center_text(f"Kode Transaksi : {transaction_code}") +
-            left_text(f"IN:{check_in} - OUT:{check_out}") +
-            center_text("-"*48) +
+            center_text(f"IN:{check_in}") +
+            center_text(f"OUT:{check_out}") +
+            center_text("-"*32) +
             left_text(f"No. Plat    : {police_number.upper()}") +
             left_text(f"Durasi      : {duration}") +
             left_text(f"Tarif       : {format_rupiah(rate)}") +
-            center_text("-"*48) +
+            center_text("-"*32) +
             footers+
-            move_print_head(5) +
+            move_print_head(2) +
             CUT_PAPER
         )
 
