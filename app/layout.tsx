@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import background from "@/public/ui/bg_login.png";
 import "./globals.css";
 import "flatpickr/dist/themes/material_green.css";
+import DevtoolsContextMenu from "./components/DevtoolsContextMenu";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -28,6 +29,7 @@ export default function RootLayout({
         className={`${inter.className}`}
         suppressHydrationWarning
       >
+        <DevtoolsContextMenu />
         <div className="p-5 w-full h-screen flex justify-start items-center bg-dark-300/30 backdrop-blur-sm">
           {children}
         </div>
